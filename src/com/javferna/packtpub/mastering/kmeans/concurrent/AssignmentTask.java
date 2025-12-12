@@ -1,10 +1,10 @@
 package com.javferna.packtpub.mastering.kmeans.concurrent;
 
-import java.util.concurrent.RecursiveAction;
-import java.util.concurrent.atomic.AtomicInteger;
 import com.javferna.packtpub.mastering.kmeans.common.Cluster;
 import com.javferna.packtpub.mastering.kmeans.common.DistanceMeasurer;
 import com.javferna.packtpub.mastering.kmeans.common.Point;
+import java.util.concurrent.RecursiveAction;
+import java.util.concurrent.atomic.AtomicInteger;
 
 //the class that does RecursiveAction
 public class AssignmentTask extends RecursiveAction {
@@ -46,7 +46,7 @@ public class AssignmentTask extends RecursiveAction {
             //recursion step / divide tasks(fork tasks)
             int mid = (start + end) / 2;
             AssignmentTask task1 = new AssignmentTask(clusters, points, start, mid, numChanges, maxSize);
-            AssignmentTask task2 = new AssignmentTask(clusters, points, start, mid, numChanges, maxSize);
+            AssignmentTask task2 = new AssignmentTask(clusters, points, mid, end, numChanges, maxSize);
             invokeAll(task1,task2);
 
         }

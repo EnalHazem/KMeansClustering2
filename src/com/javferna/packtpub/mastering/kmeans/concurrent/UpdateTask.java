@@ -1,7 +1,7 @@
 package com.javferna.packtpub.mastering.kmeans.concurrent;
 
-import java.util.concurrent.RecursiveAction;
 import com.javferna.packtpub.mastering.kmeans.common.Cluster;
+import java.util.concurrent.RecursiveAction;
 
 //zay el AssignmentTask bas el far2 loop 3la clusters badal el loops
 public class UpdateTask extends RecursiveAction {
@@ -22,7 +22,7 @@ public class UpdateTask extends RecursiveAction {
         } else {
             int mid = (start + end) / 2;
             UpdateTask task1 = new UpdateTask(clusters, start, mid, maxSize);
-            UpdateTask task2 = new UpdateTask(clusters, start, mid, maxSize);
+            UpdateTask task2 = new UpdateTask(clusters, mid, end, maxSize);
 
             invokeAll(task1,task2);
         }

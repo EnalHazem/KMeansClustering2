@@ -25,12 +25,12 @@ public class KMeansVisualizer extends JFrame {
 
     // Modern Color Palette (Flat Design)
     private final Color[] CLUSTER_COLORS = {
-            new Color(231, 76, 60),   // Red
-            new Color(52, 152, 219),  // Blue
-            new Color(46, 204, 113),  // Green
-            new Color(155, 89, 182),  // Purple
-            new Color(241, 196, 15),  // Yellow
-            new Color(52, 73, 94)     // Dark Blue
+        new Color(231, 76, 60), // Red
+        new Color(52, 152, 219), // Blue
+        new Color(46, 204, 113), // Green
+        new Color(155, 89, 182), // Purple
+        new Color(241, 196, 15), // Yellow
+        new Color(52, 73, 94) // Dark Blue
     };
 
     private ChartPanel chartPanel;
@@ -94,7 +94,9 @@ public class KMeansVisualizer extends JFrame {
     }
 
     private void reset() {
-        if (timer != null && timer.isRunning()) timer.stop();
+        if (timer != null && timer.isRunning()) {
+            timer.stop();
+        }
         iteration = 0;
         statusLabel.setText(" Data Loaded: " + points.length + " points. Ready.");
         startBtn.setEnabled(true);
@@ -109,8 +111,12 @@ public class KMeansVisualizer extends JFrame {
             // Create centroid at that position
             Point centroidP = new Point("Centroid", 2);
             Coordinate[] data = centroidP.getPoint();
-            data[0] = new Coordinate(); data[0].setIndex(0); data[0].setValue(p.getPoint()[0].getValue());
-            data[1] = new Coordinate(); data[1].setIndex(1); data[1].setValue(p.getPoint()[1].getValue());
+            data[0] = new Coordinate();
+            data[0].setIndex(0);
+            data[0].setValue(p.getPoint()[0].getValue());
+            data[1] = new Coordinate();
+            data[1].setIndex(1);
+            data[1].setValue(p.getPoint()[1].getValue());
 
             // Hacky way to set centroid internal array since Cluster expects random init usually
             // We just override the cluster's centroid array manually for visualization
@@ -120,7 +126,9 @@ public class KMeansVisualizer extends JFrame {
         }
 
         // Reset point colors
-        for(Point p : points) p.guiClusterIndex = -1;
+        for (Point p : points) {
+            p.guiClusterIndex = -1;
+        }
 
         chartPanel.repaint();
     }
@@ -132,7 +140,9 @@ public class KMeansVisualizer extends JFrame {
     }
 
     private void step() {
-        for (Cluster cluster : clusters) cluster.clearClusters();
+        for (Cluster cluster : clusters) {
+            cluster.clearClusters();
+        }
         boolean changed = false;
 
         // Assignment Step
@@ -150,12 +160,16 @@ public class KMeansVisualizer extends JFrame {
                 }
             }
             bestCluster.addPoint(point);
-            if (point.setCluster(bestCluster)) changed = true;
+            if (point.setCluster(bestCluster)) {
+                changed = true;
+            }
             point.guiClusterIndex = bestIndex;
         }
 
         // Update Step
-        for (Cluster cluster : clusters) cluster.calculateCentroid();
+        for (Cluster cluster : clusters) {
+            cluster.calculateCentroid();
+        }
 
         iteration++;
         statusLabel.setText(" Iteration: " + iteration + " | Clusters Updating...");
@@ -186,18 +200,25 @@ public class KMeansVisualizer extends JFrame {
             // Draw Background Grid
             drawGrid(g2, w, h, pad);
 
-            if (points == null) return;
+            if (points == null) {
+                return;
+            }
 
             // Find Min/Max for Auto-Scaling
             double minX = 0, maxX = 0, minY = 0, maxY = 0;
-            for(Point p : points) {
+            for (Point p : points) {
                 double px = p.getPoint()[0].getValue();
                 double py = p.getPoint()[1].getValue();
-                if (px > maxX) maxX = px;
-                if (py > maxY) maxY = py;
+                if (px > maxX) {
+                    maxX = px;
+                }
+                if (py > maxY) {
+                    maxY = py;
+                }
             }
             // Add slight buffer
-            maxX *= 1.1; maxY *= 1.1;
+            maxX *= 1.1;
+            maxY *= 1.1;
 
             // Draw Points
             for (Point p : points) {
@@ -219,7 +240,9 @@ public class KMeansVisualizer extends JFrame {
             }
 
             // Draw Centroids (Big X marks)
-            if (clusters == null) return;
+            if (clusters == null) {
+                return;
+            }
             for (int i = 0; i < clusters.length; i++) {
                 double[] c = clusters[i].getCentroid();
                 int x = pad + (int) ((c[0] / maxX) * (w - 2 * pad));
@@ -241,17 +264,17 @@ public class KMeansVisualizer extends JFrame {
             g2.fillRect(0, 0, w, h);
 
             g2.setColor(Color.WHITE);
-            g2.fillRect(pad, pad, w - 2*pad, h - 2*pad);
+            g2.fillRect(pad, pad, w - 2 * pad, h - 2 * pad);
 
             g2.setColor(new Color(220, 220, 220));
             // Draw vertical lines
-            for (int i=1; i<=10; i++) {
-                int x = pad + (i * (w - 2*pad) / 10);
+            for (int i = 1; i <= 10; i++) {
+                int x = pad + (i * (w - 2 * pad) / 10);
                 g2.drawLine(x, pad, x, h - pad);
             }
             // Draw horizontal lines
-            for (int i=1; i<=10; i++) {
-                int y = pad + (i * (h - 2*pad) / 10);
+            for (int i = 1; i <= 10; i++) {
+                int y = pad + (i * (h - 2 * pad) / 10);
                 g2.drawLine(pad, y, w - pad, y);
             }
 
@@ -265,7 +288,7 @@ public class KMeansVisualizer extends JFrame {
 
             // Rotate text for Y axis
             AffineTransform orig = g2.getTransform();
-            g2.rotate(-Math.PI/2);
+            g2.rotate(-Math.PI / 2);
             g2.drawString("Spending Score", -h / 2 - 50, 20);
             g2.setTransform(orig);
         }
@@ -273,8 +296,10 @@ public class KMeansVisualizer extends JFrame {
 
     public static void main(String[] args) {
         // Set System Look and Feel for prettier buttons
-        try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); }
-        catch (Exception ignored) {}
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception ignored) {
+        }
 
         SwingUtilities.invokeLater(() -> {
             new KMeansVisualizer().setVisible(true);
