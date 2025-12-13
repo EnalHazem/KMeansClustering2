@@ -1,0 +1,36 @@
+Project 4 – Parallel K-Means Clustering with Fork/Join
+1. Project Overview
+In this project, you will implement the K-means clustering algorithm in Java and then parallelize it using the Fork/Join framework. Your program will cluster data points into K groups, and you will compare sequential and parallel performance and clustering quality.
+2. Learning Goals
+By the end of this project you should be able to:
+Understand and implement the K-means clustering algorithm.
+Apply Fork/Join to a data-parallel workload.
+Structure a machine learning algorithm using object-oriented principles.
+Compute and interpret clustering quality metrics such as SSE (sum of squared errors).
+3. Technical & OOP Requirements (All Required)
+Core Functional Requirements
+1.Sequential K-Means: Represent data points (at least 2D). Initialize K centroids (for example, random points from the dataset). Iteratively assign each point to the nearest centroid, recompute centroids as the mean of assigned points, and stop after a maximum number of iterations or when centroid movement is below a threshold.
+2.Parallel K-Means (Fork/Join): Use Fork/Join to parallelize at least the assignment step. Split the list of points into chunks, and have each task assign its subset of points to the nearest centroids. Optionally parallelize centroid recomputation if time allows.
+3.Data Handling & Evaluation: Use either a synthetic 2D dataset (generated in code) or a simple CSV file. Compute SSE (sum of squared errors within clusters) as a clustering quality metric, and compare sequential versus parallel runtime and SSE.
+Object-Oriented Design Requirements
+Your design should model the domain and algorithm clearly. A suggested starting structure is:
+class Point (or Vector) – represents a data point, for example with double[] coordinates or (x, y) fields.
+class Cluster – holds a centroid and the list (or indices) of assigned points.
+class KMeansConfig – holds parameters such as int k, int maxIterations, double tolerance.
+class KMeansSequential – provides methods to run K-means clustering sequentially.
+class KMeansParallel – provides a parallel implementation using ForkJoinPool and an inner KMeansAssignTask.
+class DataSetLoader – optional helper class if you load data from CSV.
+class KMeansExperiment – runs sequential and parallel versions, measures runtime and SSE, and prints/records results.
+4. Suggested Implementation Roadmap
+1.Implement Point, Cluster, and KMeansSequential for a small synthetic dataset and verify that clusters appear reasonable.
+1.Implement KMeansParallel with a RecursiveAction to parallelize the assignment step across chunks of points.
+2.Add SSE computation and implement KMeansExperiment to run sequential and parallel K-means for several values of K and dataset sizes.
+3.Collect runtime and SSE results into tables or simple plots and discuss where parallelization helps and how clustering quality behaves.
+4.Write a report describing the algorithm, your object-oriented design, and your experimental findings.
+5. Deliverables
+Source Code: domain classes (Point, Cluster, etc.), KMeansSequential, KMeansParallel, dataset loading helper (if used), and KMeansExperiment.
+Report (approximately 3–5 pages): explanation of the K-means algorithm, description of your parallel design with Fork/Join, experimental results (runtime and SSE) for different K values and dataset sizes, and discussion of behavior and trade-offs.
+Short Team Presentation (5–8 minutes): algorithm overview, design, key results, and what you learned.
+Bonus (up to +5 points):
+Up to +3 points – GUI or visualization (for example, 2D scatter plot of clusters with colors, or animation of centroid movement across iterations).
+Up to +2 points – Extra features such as better initialization (for example, a k-means++-like approach) or running multiple random restarts and choosing the clustering with lowest SSE.
