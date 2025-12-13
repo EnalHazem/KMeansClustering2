@@ -50,8 +50,7 @@ public class KMeansSequential {
                 }
             }
             selectedCluster.addPoint(point);
-            if (point.setCluster(selectedCluster)) //if point was already in the cluster return fasle
-                                                   // if it changed cluster return true and increment numChanges
+            if (point.setCluster(selectedCluster))
                 numChanges++;
         }
         return numChanges > 0;
