@@ -8,8 +8,11 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.stream.Collectors;
 
-import com.javferna.packtpub.mastering.kmeans.common.*;
+import com.javferna.packtpub.mastering.kmeans.common.KMeansConfig;
 import com.javferna.packtpub.mastering.kmeans.common.Point;
+import com.javferna.packtpub.mastering.kmeans.common.DataSetLoader;
+import com.javferna.packtpub.mastering.kmeans.common.Cluster;
+import com.javferna.packtpub.mastering.kmeans.common.KMeansUtils;
 
 public class ConcurrentMain {
 
@@ -26,12 +29,16 @@ public class ConcurrentMain {
 
 		Date start = new Date();
 
-	    Cluster[] clusters = KMeansParallel.calculate(points, mainConfig);
+	    KMeansParallel parallelAlgo = new KMeansParallel();
+	    parallelAlgo.initialize(points, mainConfig);
+	    while(parallelAlgo.step());
+	    Cluster[] clusters = parallelAlgo.getClusters().toArray(new Cluster[0]);
+	    parallelAlgo.shutdown();
 
         Date end = new Date();
 
         System.out.println("Execution Time: " + (end.getTime() - start.getTime()));
-        System.out.println("SSE: " + calculateSSE(clusters));
+        System.out.println("SSE: " + KMeansUtils.calculateSSE(clusters));
 
 
 
@@ -40,22 +47,5 @@ public class ConcurrentMain {
 						.map(Object::toString).collect(Collectors.joining(", ", "Cluster sizes: ", "")));
 
 	}
-
-    // Add this method
-    public static double calculateSSE(Cluster[] clusters) {
-        double sse = 0;
-        for (Cluster cluster : clusters) {
-            for (Point doc : cluster.getPoints()) {
-                // Calculate distance from doc to centroid
-                double dist = DistanceMeasurer
-                        .euclideanDistance(doc.getPoint(), cluster.getCentroid());
-                sse += (dist * dist); // Square it!
-            }
-        }
-        return sse;
-    }
-
-
-
 
 }

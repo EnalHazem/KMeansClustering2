@@ -1,51 +1,74 @@
 package com.javferna.packtpub.mastering.kmeans.concurrent;
 
+import com.javferna.packtpub.mastering.kmeans.common.Cluster;
+import com.javferna.packtpub.mastering.kmeans.common.IKMeansAlgorithm;
+
+import com.javferna.packtpub.mastering.kmeans.common.KMeansConfig;
+import com.javferna.packtpub.mastering.kmeans.common.Point;
+
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicInteger;
-import com.javferna.packtpub.mastering.kmeans.common.KMeansConfig;
-import com.javferna.packtpub.mastering.kmeans.common.Cluster;
-import com.javferna.packtpub.mastering.kmeans.common.Point;
 
-public class KMeansParallel {
+public class KMeansParallel implements IKMeansAlgorithm {
 
-    public static Cluster[] calculate(Point[] points, KMeansConfig config) {
-        Cluster[] clusters = new Cluster[config.getK()];
+    private Cluster[] clusters;
+    private Point[] points;
+    private KMeansConfig config;
+    private int numSteps = 0;
+    private ForkJoinPool pool;
+
+    @Override
+    public void initialize(Point[] points, KMeansConfig config) {
+        this.config = config;
+        this.points = points;
+        this.clusters = new Cluster[config.getK()];
+        this.pool = new ForkJoinPool();
         Random random = new Random(config.getSeed());
 
-        // Use ConcurrentLinkedQueue for thread safety
         for (int i = 0; i < config.getK(); i++) {
             clusters[i] = new Cluster(config.getDimension(), new ConcurrentLinkedQueue<>());
             clusters[i].initialize(random);
         }
-
-        boolean change = true;
-        ForkJoinPool pool = new ForkJoinPool();
-        int numSteps = 0;
-
-        while (change && numSteps < config.getMaxIterations()) {
-            change = assignment(clusters, points, config.getThreshold(), pool);
-            update(clusters, config.getThreshold(), pool);
-            numSteps++;
-        }
-        pool.shutdown(); //best for performance to make sure not to have zombie threads
-        return clusters;
     }
 
-    private static boolean assignment(Cluster[] clusters, Point[] points, int maxSize, ForkJoinPool pool) {
-        for (Cluster cluster : clusters) cluster.clearClusters();
+    @Override
+    public boolean step() {
+        if (numSteps < config.getMaxIterations()) {
+            boolean change = assignment();
+            update();
+            numSteps++;
+            return change;
+        }
+        return false;
+    }
+
+    @Override
+    public List<Cluster> getClusters() {
+        return Arrays.asList(clusters);
+    }
+
+    public void shutdown() {
+        if (pool != null) {
+            pool.shutdown();
+        }
+    }
+
+    private boolean assignment() {
+        for (Cluster cluster : clusters) {
+            cluster.clearClusters();
+        }
         AtomicInteger numChanges = new AtomicInteger(0);
-        AssignmentTask task = new AssignmentTask(clusters, points, 0, points.length, numChanges, maxSize);
-        //pool executes and waits for threads to finish
-        pool.execute(task);
-        task.join();
+        AssignmentTask task = new AssignmentTask(clusters, points, 0, points.length, numChanges, config.getThreshold());
+        pool.invoke(task);
         return numChanges.get() > 0;
     }
 
-    private static void update(Cluster[] clusters, int maxSize, ForkJoinPool pool) {
-        UpdateTask task = new UpdateTask(clusters, 0, clusters.length, maxSize);
-        pool.execute(task);
-        task.join();
+    private void update() {
+        UpdateTask task = new UpdateTask(clusters, 0, clusters.length, config.getThreshold());
+        pool.invoke(task);
     }
 }
