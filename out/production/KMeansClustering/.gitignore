@@ -1,0 +1,16 @@
+# Ignore compiled Java classes
+*.class
+out/
+target/
+build/
+
+# Ignore IDE settings (IntelliJ / Eclipse)
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+
+# Ignore OS files
+.DS_Store
+Thumbs.db

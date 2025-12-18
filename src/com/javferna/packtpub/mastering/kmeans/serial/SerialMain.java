@@ -1,6 +1,10 @@
 package com.javferna.packtpub.mastering.kmeans.serial;
 
-import com.javferna.packtpub.mastering.kmeans.common.*;
+import com.javferna.packtpub.mastering.kmeans.common.DataSetLoader;
+import com.javferna.packtpub.mastering.kmeans.common.KMeansConfig;
+import com.javferna.packtpub.mastering.kmeans.common.Cluster;
+import com.javferna.packtpub.mastering.kmeans.common.KMeansUtils;
+import com.javferna.packtpub.mastering.kmeans.common.Point;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -25,31 +29,21 @@ public class SerialMain {
         Date start,end;
         start = new Date();
 
-        Cluster[] clusters = KMeansSequential.calculate(points,config);
+        KMeansSequential serialAlgo = new KMeansSequential();
+        serialAlgo.initialize(points, config);
+        while(serialAlgo.step());
+        Cluster[] clusters = serialAlgo.getClusters().toArray(new Cluster[0]);
 
         end = new Date();
 
 
         System.out.println("Execution Time: " + (end.getTime() - start.getTime()));
-        System.out.println("SSE: " + calculateSSE(clusters));
+        System.out.println("SSE: " + KMeansUtils.calculateSSE(clusters));
 
 		System.out.println(
 				Arrays.stream(clusters).map(Cluster::getPointCount).sorted(Comparator.reverseOrder())
 						.map(Object::toString).collect(Collectors.joining(", ", "Cluster sizes: ", "")));
 
 	}
-
-    public static double calculateSSE(Cluster[] clusters) {
-        double sse = 0;
-        for (Cluster cluster : clusters) {
-            for (Point doc : cluster.getPoints()) {
-                // Calculate distance from doc to centroid
-                double dist = DistanceMeasurer
-                        .euclideanDistance(doc.getPoint(), cluster.getCentroid());
-                sse += (dist * dist); // Square it!
-            }
-        }
-        return sse;
-    }
 
 }

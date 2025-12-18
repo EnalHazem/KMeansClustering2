@@ -1,17 +1,20 @@
 package com.javferna.packtpub.mastering.kmeans.concurrent;
 
+import com.javferna.packtpub.mastering.kmeans.common.Cluster;
+import com.javferna.packtpub.mastering.kmeans.common.DataSetLoader;
+import com.javferna.packtpub.mastering.kmeans.common.KMeansConfig;
+import com.javferna.packtpub.mastering.kmeans.common.KMeansUtils;
+import com.javferna.packtpub.mastering.kmeans.serial.KMeansSequential;
+
+import com.javferna.packtpub.mastering.kmeans.common.Point;
+import com.javferna.packtpub.mastering.kmeans.common.DistanceMeasurer;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.concurrent.ForkJoinPool;
 
 // Standard imports
-import com.javferna.packtpub.mastering.kmeans.common.KMeansConfig;
-import com.javferna.packtpub.mastering.kmeans.common.DataSetLoader;
-import com.javferna.packtpub.mastering.kmeans.common.DistanceMeasurer;
-import com.javferna.packtpub.mastering.kmeans.common.Point;
-import com.javferna.packtpub.mastering.kmeans.common.Cluster;
-import com.javferna.packtpub.mastering.kmeans.serial.KMeansSequential;
+
 
 public class KMeansExperiment {
 
@@ -31,7 +34,10 @@ public class KMeansExperiment {
         System.out.println("Warming up JVM... (Please Wait)");
         // Run Parallel once silently to wake up the ForkJoinPool and JIT Compiler
         // We pass 'mainConfig' here. Do NOT pass null!
-        KMeansParallel.calculate(points, mainConfig);
+        KMeansParallel warmup_algo = new KMeansParallel();
+        warmup_algo.initialize(points, mainConfig);
+        while(warmup_algo.step());
+        warmup_algo.shutdown();
 
         // Reload data so the real test starts fresh
         points = DataSetLoader.load(pathPoints);
@@ -47,9 +53,12 @@ public class KMeansExperiment {
         // A. Run Sequential
         System.out.print("Running Sequential... ");
         long startSeq = System.currentTimeMillis();
-        Cluster[] seqClusters = KMeansSequential.calculate(points, mainConfig);
+        KMeansSequential seqAlgo = new KMeansSequential();
+        seqAlgo.initialize(points, mainConfig);
+        while(seqAlgo.step());
+        Cluster[] seqClusters = seqAlgo.getClusters().toArray(new Cluster[0]);
         long endSeq = System.currentTimeMillis();
-        double sseSeq = calculateSSE(seqClusters);
+        double sseSeq = KMeansUtils.calculateSSE(seqClusters);
         System.out.println("Done. Time: " + (endSeq - startSeq) + "ms | SSE: " + sseSeq);
 
         // RELOAD DATA (Critical Step)
@@ -58,9 +67,13 @@ public class KMeansExperiment {
         // B. Run Parallel
         System.out.print("Running Parallel...   ");
         long startPar = System.currentTimeMillis();
-        Cluster[] parClusters = KMeansParallel.calculate(points, mainConfig);
+        KMeansParallel parAlgo = new KMeansParallel();
+        parAlgo.initialize(points, mainConfig);
+        while(parAlgo.step());
+        Cluster[] parClusters = parAlgo.getClusters().toArray(new Cluster[0]);
+        parAlgo.shutdown();
         long endPar = System.currentTimeMillis();
-        double ssePar = calculateSSE(parClusters);
+        double ssePar = KMeansUtils.calculateSSE(parClusters);
         System.out.println("Done. Time: " + (endPar - startPar) + "ms | SSE: " + ssePar);
 
         // C. Verify Match
@@ -91,9 +104,12 @@ public class KMeansExperiment {
             // Reload data for fair timing test every loop
             points = DataSetLoader.load(pathPoints);
 
+            KMeansParallel tuneAlgo = new KMeansParallel();
+            tuneAlgo.initialize(points, tuneConfig);
             long start = System.currentTimeMillis();
-            KMeansParallel.calculate(points, tuneConfig);
+            while(tuneAlgo.step());
             long end = System.currentTimeMillis();
+            tuneAlgo.shutdown();
             System.out.printf("%-15d %-15d%n", t, (end - start));
         }
         System.out.println("==================================================");
@@ -119,8 +135,12 @@ public class KMeansExperiment {
             // Reload data
             points = DataSetLoader.load(pathPoints);
 
-            Cluster[] clusters = KMeansParallel.calculate(points, bonusConfig);
-            double currentSSE = calculateSSE(clusters);
+            KMeansParallel bonusAlgo = new KMeansParallel();
+            bonusAlgo.initialize(points, bonusConfig);
+            while(bonusAlgo.step());
+            Cluster[] clusters = bonusAlgo.getClusters().toArray(new Cluster[0]);
+            bonusAlgo.shutdown();
+            double currentSSE = KMeansUtils.calculateSSE(clusters);
 
             System.out.printf("Run %d (Seed %d): SSE = %.2f%n", i + 1, currentSeed, currentSSE);
 
@@ -147,18 +167,5 @@ public class KMeansExperiment {
             }
         }
         System.out.println("==================================================");
-    }
-
-    // Helper to calculate quality
-    private static double calculateSSE(Cluster[] clusters) {
-        double sse = 0;
-        for (Cluster cluster : clusters) {
-            for (Point p : cluster.getPoints()) {
-
-                double dist = DistanceMeasurer.euclideanDistance(p.getPoint(), cluster.getCentroid());
-                sse += (dist * dist);
-            }
-        }
-        return sse;
     }
 }
